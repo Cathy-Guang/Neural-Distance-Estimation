@@ -1,0 +1,18 @@
+# Reproducible environment for the Pythia difficulty analysis.
+# Create with:  conda env create -f environment.yml   (or use mamba)
+# Then:         conda activate pythia-difficulty
+#
+# Pinned to the exact tool versions used for the paper's numbers. PyPythia
+# requires Python < 3.11 (its `shap` dependency), so we pin Python 3.10.
+name: pythia-difficulty
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.10
+  - pythiaphylopredictor=2.0.0   # PyPythia; provides `pypythia` + `pythia` CLI
+  - raxml-ng=2.0.2               # parsimony-tree features (called by PyPythia)
+  - pandas
+  - numpy
+  - scipy
+  - matplotlib-base

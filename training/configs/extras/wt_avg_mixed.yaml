@@ -1,0 +1,62 @@
+name: wt_avg_mixed
+model_type: pair_encoder
+symmetry: weight_tying
+aggregation: avg
+
+# Same 664k-param architecture.
+d_model: 128
+n_layers: 3
+n_heads: 4
+d_ff: 512
+dropout: 0.1
+max_seq_length: 2000
+head_hidden_dims:
+- 256
+- 128
+
+# MIXED dataset: shared (realistic) + srh_hard (synthetic).
+# exp1_train.py handles dataset_type=mixed specially: builds a ConcatDataset
+# from the SequencePairDataset + SRH's ConcatDataset.
+dataset_type: mixed
+
+# shared component
+data_dir: data/simulation_data
+cache_dir: data/cache_filtered_2.0
+splits_json: data/cache_filtered_2.0/splits.json
+
+# SRH component
+srh_splits_json: outputs/data/srh_hard/splits_subsample20.json
+srh_data_roots:
+- outputs/data/srh_hard/clean_large/srh_none
+- outputs/data/srh_hard/clean_small/srh_none
+- outputs/data/srh_hard/combined_0.5_large/combined/gamma_0.5
+- outputs/data/srh_hard/combined_0.8_large/combined/gamma_0.8
+- outputs/data/srh_hard/combined_1.0_large/combined/gamma_1.0
+- outputs/data/srh_hard/cpg_hyper_0.8_large/cpg_hyper/gamma_0.8
+- outputs/data/srh_hard/extreme_combined/combined/gamma_0.8
+- outputs/data/srh_hard/extreme_hetero/heterotachy/gamma_0.8
+- outputs/data/srh_hard/heterotachy_0.8_large/heterotachy/gamma_0.8
+- outputs/data/srh_hard/nonhomogeneity_0.8_large/nonhomogeneity/gamma_0.8
+- outputs/data/srh_hard/nonhomogeneity_1.0_large/nonhomogeneity/gamma_1.0
+- outputs/data/srh_hard/nonreversibility_0.8_large/nonreversibility/gamma_0.8
+- outputs/data/srh_hard/nonreversibility_1.0_large/nonreversibility/gamma_1.0
+- outputs/data/srh_hard/nonstationarity_0.8_large/nonstationarity/gamma_0.8
+- outputs/data/srh_hard/nonstationarity_1.0_large/nonstationarity/gamma_1.0
+
+# Same HP as all other models.
+training:
+  batch_size: 128
+  lr: 0.001
+  weight_decay: 1.0e-05
+  epochs: 50
+  patience: 10
+  grad_clip: 1.0
+  loss: mse
+  scheduler: cosine
+  num_workers: 4
+  seed: 42
+  epoch_size: 500000
+  val_epoch_size: 100000
+  warmup_epochs: 2
+
+output_dir: outputs/exp1_mixed

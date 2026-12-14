@@ -1,0 +1,36 @@
+# Pair encoder trained at one non-reversibility magnitude (gamma) for the matched-training
+# experiment (gamma-train x gamma-test matrix). Architecture as in wt_avg_v3.yaml; only the
+# training corpus, name and training length (40 epochs) differ.
+name: q2_modelz_gamma_0.20
+model_type: pair_encoder
+symmetry: weight_tying
+aggregation: avg
+
+# Transformer (same as wt_avg_v3.yaml)
+d_model: 128
+n_layers: 3
+n_heads: 4
+d_ff: 512
+dropout: 0.1
+max_seq_length: 2000
+head_hidden_dims:
+- 256
+- 128
+
+# Per-gamma non-reversibility corpus, written by q2_matrix/q2_generate_srh_corpora.py.
+# With no splits_json, training splits the corpus tree IDs into train/val itself.
+dataset_type: srh
+data_root: outputs/data/q2_srh_gamma_sweep/gamma_0.20/train/nonreversibility/gamma_0.2
+
+training:
+  batch_size: 128
+  lr: 0.001
+  weight_decay: 1.0e-05
+  epochs: 40
+  patience: 10
+  grad_clip: 1.0
+  loss: mse
+  scheduler: cosine
+  num_workers: 4
+  seed: 42
+  warmup_epochs: 5

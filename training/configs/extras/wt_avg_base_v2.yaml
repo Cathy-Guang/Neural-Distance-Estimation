@@ -1,0 +1,41 @@
+name: wt_avg_v2
+model_type: pair_encoder
+symmetry: weight_tying
+aggregation: avg
+
+# Same architecture as v1.
+d_model: 128
+n_layers: 3
+n_heads: 4
+d_ff: 512
+# Stronger regularization: dropout 0.1 → 0.2 to reduce overfitting
+# (v1 had 8× train/val gap, early stopped at epoch 14 with best at epoch 4).
+dropout: 0.2
+max_seq_length: 2000
+head_hidden_dims:
+- 256
+- 128
+
+dataset_type: gtr
+data_dir: data/simulation_data
+cache_dir: data/cache_filtered_2.0
+splits_json: data/cache_filtered_2.0/splits.json
+
+training:
+  batch_size: 128
+  lr: 0.001
+  # Stronger weight decay: 1e-5 → 1e-4
+  weight_decay: 1.0e-04
+  epochs: 50
+  # Disable early stopping — let cosine schedule run full 50 epochs
+  patience: 100
+  grad_clip: 1.0
+  loss: mse
+  scheduler: cosine
+  num_workers: 4
+  seed: 42
+  epoch_size: 500000
+  val_epoch_size: 100000
+  warmup_epochs: 2
+
+output_dir: outputs/exp1

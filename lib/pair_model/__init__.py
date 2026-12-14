@@ -1,0 +1,1 @@
+from pair_model.architectures.pair_encoder import build_pair_encoder
